@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<!--
+  yarn-site.xml — YARN 리소스 관리 설정
+
+  ResourceManager, NodeManager의 리소스 할당, 셔플 서비스 등을 설정합니다.
+  Docker 환경에서의 주의사항이 포함되어 있습니다.
+-->
+<configuration>
+  <!-- ============================================ -->
+  <!-- ResourceManager 설정                          -->
+  <!-- ============================================ -->
+  <property>
+    <name>yarn.resourcemanager.hostname</name>
+    <value>resourcemanager</value>
+  </property>
+
+  <property>
+    <name>yarn.resourcemanager.webapp.address</name>
+    <value>resourcemanager:8088</value>
+  </property>
+
+  <!-- Web UI를 모든 인터페이스에 바인드 (Docker healthcheck가 localhost로 접근) -->
+  <property>
+    <name>yarn.resourcemanager.webapp.address.bind-host</name>
+    <value>0.0.0.0</value>
+  </property>
+
+  <!-- ============================================ -->
+  <!-- NodeManager 리소스 설정                        -->
+  <!-- ============================================ -->
+  <!--
+    각 NodeManager가 YARN에 제공하는 리소스.
+    Docker 컨테이너에 최소 이만큼의 메모리가 할당되어야 합니다.
+  -->
+  <property>
+    <name>yarn.nodemanager.resource.memory-mb</name>
+    <value>4096</value>
+    <description>YARN이 이 노드에서 사용할 수 있는 총 메모리 (4 GB)</description>
+  </property>
+
+  <property>
+    <name>yarn.nodemanager.resource.cpu-vcores</name>
+    <value>2</value>
+    <description>YARN이 이 노드에서 사용할 수 있는 CPU 코어 수</description>
+  </property>
+
+  <!-- 컨테이너당 최소/최대 할당량 -->
+  <property>
+    <name>yarn.scheduler.minimum-allocation-mb</name>
+    <value>512</value>
+  </property>
+  <property>
+    <name>yarn.scheduler.maximum-allocation-mb</name>
+    <value>4096</value>
+  </property>
+  <property>
+    <name>yarn.scheduler.minimum-allocation-vcores</name>
+    <value>1</value>
+  </property>
+  <property>
+    <name>yarn.scheduler.maximum-allocation-vcores</name>
+    <value>2</value>
+  </property>
+
+  <!-- ============================================ -->
+  <!-- Docker 환경 필수 설정                          -->
+  <!-- ============================================ -->
+  <!--
+    물리 메모리 / 가상 메모리 체크 비활성화.
+    Docker 내부에서 JVM이 잘못된 메모리 값을 보고하여
+    정상적인 컨테이너를 YARN이 kill하는 문제를 방지합니다.
+    Docker 기반 Hadoop 클러스터의 표준 설정입니다.
+  -->
+  <property>
+    <name>yarn.nodemanager.pmem-check-enabled</name>
+    <value>false</value>
+  </property>
+  <property>
+    <name>yarn.nodemanager.vmem-check-enabled</name>
+    <value>false</value>
+  </property>
+
+  <!-- ============================================ -->
+  <!-- Shuffle 서비스 설정                            -->
+  <!-- ============================================ -->
+  <property>
+    <name>yarn.nodemanager.aux-services</name>
+    <value>mapreduce_shuffle,spark_shuffle</value>
+  </property>
+  <property>
+    <name>yarn.nodemanager.aux-services.mapreduce_shuffle.class</name>
+    <value>org.apache.hadoop.mapred.ShuffleHandler</value>
+  </property>
+  <property>
+    <name>yarn.nodemanager.aux-services.spark_shuffle.class</name>
+    <value>org.apache.spark.network.yarn.YarnShuffleService</value>
+  </property>
+  <property>
+    <name>yarn.nodemanager.aux-services.spark_shuffle.classpath</name>
+    <value>/opt/spark/yarn/*</value>
+  </property>
+
+  <!-- ============================================ -->
+  <!-- 로그 수집 설정                                 -->
+  <!-- ============================================ -->
+  <!-- YARN UI에서 완료된 Job의 로그를 볼 수 있게 해줍니다 -->
+  <property>
+    <name>yarn.log-aggregation-enable</name>
+    <value>true</value>
+  </property>
+  <property>
+    <name>yarn.log-aggregation.retain-seconds</name>
+    <value>86400</value>
+    <description>수집된 로그 보관 기간: 24시간</description>
+  </property>
+  <property>
+    <name>yarn.nodemanager.remote-app-log-dir</name>
+    <value>/app-logs</value>
+  </property>
+</configuration>

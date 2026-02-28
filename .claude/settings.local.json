@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(brew install gh 2>&1)",
+      "Bash(gh auth login -h github.com -p https -w 2>&1)",
+      "Bash(gh auth login -h github.com -p https 2>&1 <<EOF\nLogin with a token\nEOF)",
+      "Bash(gh auth status 2>&1)",
+      "Bash(gh auth login -h github.com -p https 2>&1)",
+      "Bash(git init && git add -A && git status)"
+    ]
+  }
+}

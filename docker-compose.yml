@@ -1,0 +1,185 @@
+# ============================================================
+# Spark-on-YARN 학습 클러스터
+# ============================================================
+# 아키텍처:
+#   namenode         — HDFS NameNode (파일시스템 마스터)
+#   resourcemanager  — YARN ResourceManager (리소스 관리 마스터)
+#   worker-1/2/3     — DataNode + NodeManager (데이터 + 연산, 프로덕션과 동일)
+#   spark-history    — Spark History Server (완료된 Job 조회)
+#
+# 사용법:
+#   docker compose build    # 베이스 이미지 빌드
+#   docker compose up -d    # 클러스터 시작
+#   docker compose down     # 클러스터 중지 (데이터 보존)
+#   docker compose down -v  # 클러스터 중지 + 데이터 삭제
+# ============================================================
+
+services:
+
+  # ---- HDFS NameNode ----
+  namenode:
+    build:
+      context: ./docker/base
+      args:
+        HADOOP_VERSION: ${HADOOP_VERSION:-3.4.1}
+        SPARK_VERSION: ${SPARK_VERSION:-3.5.5}
+        SPARK_HADOOP_PROFILE: ${SPARK_HADOOP_PROFILE:-3}
+    image: spark-study-base:latest
+    container_name: namenode
+    hostname: namenode
+    volumes:
+      - hadoop_namenode:/hadoop/dfs/name
+      - ./conf/hadoop:/opt/hadoop/etc/hadoop
+      - ./conf/spark:/opt/spark/conf
+      - ./docker/namenode/run.sh:/run.sh
+      - ./data:/data
+      - ./apps:/apps
+    environment:
+      - SERVICE_PRECONDITION=
+    command: ["/run.sh"]
+    ports:
+      - "9870:9870"   # HDFS Web UI
+      - "9000:9000"   # HDFS RPC
+    networks:
+      - spark-cluster
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://namenode:9870 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # ---- YARN ResourceManager ----
+  resourcemanager:
+    image: spark-study-base:latest
+    container_name: resourcemanager
+    hostname: resourcemanager
+    depends_on:
+      namenode:
+        condition: service_healthy
+    volumes:
+      - ./conf/hadoop:/opt/hadoop/etc/hadoop
+      - ./conf/spark:/opt/spark/conf
+      - ./docker/resourcemanager/run.sh:/run.sh
+    environment:
+      - SERVICE_PRECONDITION=namenode:9870
+    command: ["/run.sh"]
+    ports:
+      - "8088:8088"   # YARN ResourceManager Web UI
+    networks:
+      - spark-cluster
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://resourcemanager:8088 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # ---- Worker 1 (DataNode + NodeManager) ----
+  worker-1:
+    image: spark-study-base:latest
+    container_name: worker-1
+    hostname: worker-1
+    depends_on:
+      namenode:
+        condition: service_healthy
+      resourcemanager:
+        condition: service_healthy
+    volumes:
+      - hadoop_datanode_1:/hadoop/dfs/data
+      - ./conf/hadoop:/opt/hadoop/etc/hadoop
+      - ./conf/spark:/opt/spark/conf
+      - ./docker/worker/run.sh:/run.sh
+      - ./data:/data
+      - ./apps:/apps
+    environment:
+      - SERVICE_PRECONDITION=namenode:9870 resourcemanager:8088
+    command: ["/run.sh"]
+    ports:
+      - "9864:9864"   # DataNode Web UI
+      - "8042:8042"   # NodeManager Web UI
+    networks:
+      - spark-cluster
+
+  # ---- Worker 2 (DataNode + NodeManager) ----
+  worker-2:
+    image: spark-study-base:latest
+    container_name: worker-2
+    hostname: worker-2
+    depends_on:
+      namenode:
+        condition: service_healthy
+      resourcemanager:
+        condition: service_healthy
+    volumes:
+      - hadoop_datanode_2:/hadoop/dfs/data
+      - ./conf/hadoop:/opt/hadoop/etc/hadoop
+      - ./conf/spark:/opt/spark/conf
+      - ./docker/worker/run.sh:/run.sh
+      - ./data:/data
+      - ./apps:/apps
+    environment:
+      - SERVICE_PRECONDITION=namenode:9870 resourcemanager:8088
+    command: ["/run.sh"]
+    ports:
+      - "9865:9864"   # DataNode Web UI (호스트 포트 오프셋)
+      - "8043:8042"   # NodeManager Web UI (호스트 포트 오프셋)
+    networks:
+      - spark-cluster
+
+  # ---- Worker 3 (DataNode + NodeManager) ----
+  worker-3:
+    image: spark-study-base:latest
+    container_name: worker-3
+    hostname: worker-3
+    depends_on:
+      namenode:
+        condition: service_healthy
+      resourcemanager:
+        condition: service_healthy
+    volumes:
+      - hadoop_datanode_3:/hadoop/dfs/data
+      - ./conf/hadoop:/opt/hadoop/etc/hadoop
+      - ./conf/spark:/opt/spark/conf
+      - ./docker/worker/run.sh:/run.sh
+      - ./data:/data
+      - ./apps:/apps
+    environment:
+      - SERVICE_PRECONDITION=namenode:9870 resourcemanager:8088
+    command: ["/run.sh"]
+    ports:
+      - "9866:9864"   # DataNode Web UI (호스트 포트 오프셋)
+      - "8044:8042"   # NodeManager Web UI (호스트 포트 오프셋)
+    networks:
+      - spark-cluster
+
+  # ---- Spark History Server ----
+  spark-history:
+    image: spark-study-base:latest
+    container_name: spark-history
+    hostname: spark-history
+    depends_on:
+      namenode:
+        condition: service_healthy
+    volumes:
+      - ./conf/hadoop:/opt/hadoop/etc/hadoop
+      - ./conf/spark:/opt/spark/conf
+      - ./docker/spark-history/run.sh:/run.sh
+    environment:
+      - SERVICE_PRECONDITION=namenode:9870
+    command: ["/run.sh"]
+    ports:
+      - "18080:18080"  # Spark History Server Web UI
+    networks:
+      - spark-cluster
+
+volumes:
+  hadoop_namenode:
+  hadoop_datanode_1:
+  hadoop_datanode_2:
+  hadoop_datanode_3:
+
+networks:
+  spark-cluster:
+    driver: bridge
+    name: spark-cluster

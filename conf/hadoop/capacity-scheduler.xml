@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<!--
+  capacity-scheduler.xml — YARN CapacityScheduler 큐 설정
+
+  YARN은 큐(queue) 기반으로 리소스를 분배합니다.
+  기본 "default" 큐 하나로 구성합니다 (학습 환경).
+-->
+<configuration>
+  <!-- root 큐의 자식 큐 목록 -->
+  <property>
+    <name>yarn.scheduler.capacity.root.queues</name>
+    <value>default</value>
+  </property>
+
+  <!-- default 큐에 전체 클러스터 용량의 100% 할당 -->
+  <property>
+    <name>yarn.scheduler.capacity.root.default.capacity</name>
+    <value>100</value>
+  </property>
+
+  <!-- default 큐 최대 용량 -->
+  <property>
+    <name>yarn.scheduler.capacity.root.default.maximum-capacity</name>
+    <value>100</value>
+  </property>
+
+  <!-- 모든 사용자가 제출 가능 -->
+  <property>
+    <name>yarn.scheduler.capacity.root.default.acl_submit_applications</name>
+    <value>*</value>
+  </property>
+
+  <property>
+    <name>yarn.scheduler.capacity.root.default.acl_administer_queue</name>
+    <value>*</value>
+  </property>
+
+  <!-- 단일 사용자가 큐 전체를 사용할 수 있도록 -->
+  <property>
+    <name>yarn.scheduler.capacity.root.default.user-limit-factor</name>
+    <value>1</value>
+  </property>
+
+  <!-- 큐 상태 -->
+  <property>
+    <name>yarn.scheduler.capacity.root.default.state</name>
+    <value>RUNNING</value>
+  </property>
+</configuration>

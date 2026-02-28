@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<!--
+  hdfs-site.xml — HDFS 설정
+
+  HDFS 복제 팩터, 데이터 저장 경로 등을 설정합니다.
+-->
+<configuration>
+  <!--
+    복제 팩터: 각 블록의 복사본 수.
+    프로덕션에서는 보통 3. 우리는 3노드 클러스터에서 2로 설정하여
+    디스크 절약 + 복제 동작 확인 가능.
+  -->
+  <property>
+    <name>dfs.replication</name>
+    <value>2</value>
+  </property>
+
+  <!-- NameNode 메타데이터 저장 경로 -->
+  <property>
+    <name>dfs.namenode.name.dir</name>
+    <value>file:///hadoop/dfs/name</value>
+  </property>
+
+  <!-- DataNode 블록 데이터 저장 경로 -->
+  <property>
+    <name>dfs.datanode.data.dir</name>
+    <value>file:///hadoop/dfs/data</value>
+  </property>
+
+  <!-- Web UI를 모든 호스트에서 접근 가능하게 (Docker 포트포워딩 필요) -->
+  <property>
+    <name>dfs.namenode.http-bind-host</name>
+    <value>0.0.0.0</value>
+  </property>
+
+  <!-- 학습 환경: 권한 체크 비활성화 -->
+  <property>
+    <name>dfs.permissions.enabled</name>
+    <value>false</value>
+  </property>
+</configuration>

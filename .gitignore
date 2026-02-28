@@ -1,0 +1,26 @@
+# Environment
+.env
+
+# Build outputs
+apps/*/target/
+apps/*/project/target/
+apps/*/project/project/
+
+# Data outputs
+data/output/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker volumes (if local)
+hadoop_*
+
+# Logs
+*.log
+logs/

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<!--
+  core-site.xml — Hadoop 핵심 설정
+
+  모든 Hadoop 컴포넌트가 참조하는 기본 설정 파일.
+  hdfs:///user/root 같은 상대 경로는 여기서 지정한 defaultFS를 기준으로 해석됩니다.
+-->
+<configuration>
+  <!-- 기본 파일시스템 URI. "namenode"은 Docker 컨테이너 호스트명 -->
+  <property>
+    <name>fs.defaultFS</name>
+    <value>hdfs://namenode:9000</value>
+  </property>
+
+  <!-- Hadoop 임시 데이터 저장 경로 -->
+  <property>
+    <name>hadoop.tmp.dir</name>
+    <value>/hadoop/tmp</value>
+  </property>
+</configuration>
